@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Baby Play &amp; Babble (7 Months)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Rounded Friendly Montessori Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Fredoka"', 'cursive', 'sans-serif'],
+                    },
+                    colors: {
+                        montessori: {
+                            cream: '#FFFDF7',
+                            sand: '#F6EFE2',
+                            ink: '#1E1B18',
+                            coral: '#EF476F',
+                            sun: '#FFD166',
+                            mint: '#06D6A0',
+                            sky: '#118AB2',
+                            plum: '#7209B7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            background-color: #FFFDF7;
+            color: #1E1B18;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            margin: 0;
+            padding: 0;
+        }
+
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Chunky Montessori Tactile Cards & Buttons */
+        .m-card {
+            background: #FFFFFF;
+            border: 4px solid #1E1B18;
+            box-shadow: 0 8px 0 #1E1B18;
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+        }
+
+        .m-card:active {
+            transform: translateY(5px) scale(0.97);
+            box-shadow: 0 3px 0 #1E1B18;
+        }
+
+        .m-tab {
+            border: 3.5px solid #1E1B18;
+            box-shadow: 0 5px 0 #1E1B18;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        }
+
+        .m-tab.active {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 7px 0 #1E1B18;
+        }
+
+        .m-tab:active {
+            transform: translateY(3px) scale(0.96);
+            box-shadow: 0 2px 0 #1E1B18;
+        }
+
+        /* Gentle Organic Idle & Reaction Animations */
+        .anim-gentle-bob {
+            animation: gentleBob 2.6s ease-in-out infinite;
+        }
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-8px) scale(1.02); }
+        }
+
+        .anim-pop-bounce {
+            animation: popBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popBounce {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.16, 0.88); }
+            70% { transform: scale(0.94, 1.08); }
+            100% { transform: scale(1); }
+        }
+
+        .anim-pulse-ring {
+            animation: pulseRing 1.4s ease-out infinite;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            100% { transform: scale(1.38); opacity: 0; }
+        }
+
+        .anim-spin-slow {
+            animation: spinSlow 14s linear infinite;
+            transform-origin: center;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Peek-a-Boo Door Flap Animation */
+        .door-flap {
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+            transform-origin: top center;
+        }
+        .door-open .door-flap {
+            transform: translateY(-92%) scaleY(0.2);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        /* Floating Tracked Object */
+        .tracker-orb {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Floating Bubble in Activity 4 */
+        .sensory-bubble {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            border: 4px solid #1E1B18;
+            box-shadow: 0 6px 0 #1E1B18;
+            animation: bubbleWobble 2.2s ease-in-out infinite;
+        }
+        @keyframes bubbleWobble {
+            0%, 100% { margin-top: 0px; }
+            50% { margin-top: -10px; }
+        }
+    </style>
+</head>
+<body class="font-display antialiased">
+
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- WELCOME SPLASH SCREEN (Unlocks Audio & Speech on Single Big Tap) -->
+    <div id="splash-screen" class="fixed inset-0 z-50 bg-montessori-cream flex flex-col items-center justify-center p-6 text-center">
+        <div class="m-card rounded-[2.5rem] p-7 sm:p-10 max-w-md w-full bg-white flex flex-col items-center">
+            <!-- Big Friendly Smiling Sun & Bear Mascot -->
+            <div class="w-40 h-40 mb-4 anim-gentle-bob">
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <circle cx="80" cy="80" r="64" fill="#FFD166" stroke="#1E1B18" stroke-width="5"/>
+                    <!-- Rosy Cheeks -->
+                    <ellipse cx="48" cy="92" rx="10" ry="6" fill="#EF476F" opacity="0.7"/>
+                    <ellipse cx="112" cy="92" rx="10" ry="6" fill="#EF476F" opacity="0.7"/>
+                    <!-- Big High-Contrast Eyes -->
+                    <circle cx="58" cy="72" r="9" fill="#1E1B18"/>
+                    <circle cx="55" cy="69" r="3.5" fill="#FFFFFF"/>
+                    <circle cx="102" cy="72" r="9" fill="#1E1B18"/>
+                    <circle cx="99" cy="69" r="3.5" fill="#FFFFFF"/>
+                    <!-- Happy Babble Mouth -->
+                    <path d="M62 96 Q80 120 98 96 Z" fill="#EF476F" stroke="#1E1B18" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-bold text-montessori-ink mb-2">
+                Baby Babble &amp; Play
+            </h1>
+            <p class="text-lg text-montessori-ink/75 mb-6">
+                7 Months • Speech &amp; Patterns
+            </p>
+
+            <button onclick="unlockAndStart()" class="m-card w-full py-5 px-8 rounded-full bg-montessori-coral text-white text-2xl sm:text-3xl font-bold tracking-wide cursor-pointer">
+                TAP TO START 🔊
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP SHELL -->
+    <div id="main-app" class="hidden h-[100dvh] w-full flex flex-col justify-between max-w-5xl mx-auto px-3 py-2.5 sm:px-5 sm:py-4">
+
+        <!-- TOP ICON NAVIGATION BAR + PARENT CORNER -->
+        <header class="flex items-center justify-between gap-2 z-20 shrink-0">
+            <!-- 4 Large Picture-Icon Activity Tabs -->
+            <nav class="grid grid-cols-4 gap-2 sm:gap-3 flex-1 max-w-2xl">
+                <button id="tab-babble" onclick="switchActivity('babble')" class="m-tab active rounded-2xl py-2 px-2 bg-montessori-sun flex flex-col items-center justify-center cursor-pointer" aria-label="Babble Mirror">
+                    <span class="text-2xl sm:text-3xl leading-none">🗣️</span>
+                    <span class="text-xs sm:text-sm font-bold mt-0.5">Babble</span>
+                </button>
+
+                <button id="tab-peekaboo" onclick="switchActivity('peekaboo')" class="m-tab rounded-2xl py-2 px-2 bg-white flex flex-col items-center justify-center cursor-pointer" aria-label="Peek-a-Boo Patterns">
+                    <span class="text-2xl sm:text-3xl leading-none">🚪</span>
+                    <span class="text-xs sm:text-sm font-bold mt-0.5">Patterns</span>
+                </button>
+
+                <button id="tab-rhythm" onclick="switchActivity('rhythm')" class="m-tab rounded-2xl py-2 px-2 bg-white flex flex-col items-center justify-center cursor-pointer" aria-label="Rhythm Beats">
+                    <span class="text-2xl sm:text-3xl leading-none">🥁</span>
+                    <span class="text-xs sm:text-sm font-bold mt-0.5">Beats</span>
+                </button>
+
+                <button id="tab-contrast" onclick="switchActivity('contrast')" class="m-tab rounded-2xl py-2 px-2 bg-white flex flex-col items-center justify-center cursor-pointer" aria-label="High Contrast Look and Say">
+                    <span class="text-2xl sm:text-3xl leading-none">🌟</span>
+                    <span class="text-xs sm:text-sm font-bold mt-0.5">Look</span>
+                </button>
+            </nav>
+
+            <!-- Parent Sound & Mic Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-sound" onclick="toggleSound()" class="m-tab rounded-2xl p-2.5 sm:p-3 bg-white text-xl sm:text-2xl leading-none cursor-pointer" aria-label="Toggle Sound">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- ACTIVITY 1: BABBLE MIRROR & SOUNDS (SPEECH & LANGUAGE)    -->
+        <!-- ========================================================= -->
+        <main id="act-babble" onpointerdown="handleBabbleZoneTap(event)" class="flex-1 flex flex-col justify-between py-2 sm:py-3 overflow-hidden">
+            <!-- Giant Expressive Talking Face + Live Sound Visualizer -->
+            <div class="flex-1 flex flex-col items-center justify-center relative">
+                <!-- Baby Voice / Clap Reactive Sound Ring -->
+                <div class="relative flex items-center justify-center">
+                    <div id="voice-ring-outer" class="absolute w-56 h-56 sm:w-68 sm:h-68 rounded-full border-4 border-montessori-coral/40 pointer-events-none transition-transform duration-75"></div>
+                    <div id="voice-ring-inner" class="absolute w-48 h-48 sm:w-60 sm:h-60 rounded-full bg-montessori-sun/35 pointer-events-none transition-transform duration-75"></div>
+
+                    <!-- Big Expressive Character Card -->
+                    <button id="babble-hero-btn" onclick="triggerCurrentBabble(event)" class="m-card relative z-10 w-52 h-52 sm:w-64 sm:h-64 rounded-[2.5rem] bg-white flex flex-col items-center justify-center p-3 cursor-pointer">
+                        <div id="babble-svg-host" class="w-36 h-36 sm:w-44 sm:h-44"></div>
+                        <div id="babble-word-pill" class="mt-1 px-4 py-1 rounded-full bg-montessori-sun border-3 border-montessori-ink text-xl sm:text-2xl font-bold">
+                            Ma-ma!
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Call-and-Response Turn Indicator ("Listen" vs "Your Turn!") -->
+                <div class="mt-3 flex items-center gap-2">
+                    <div id="turn-badge" class="px-5 py-1.5 rounded-full bg-montessori-mint border-3 border-montessori-ink text-base sm:text-lg font-bold shadow-[0_4px_0_#1E1B18]">
+                        🎤 Your Turn!
+                    </div>
+                    <button id="mic-toggle-btn" onclick="enableBabyMic(event)" class="px-3.5 py-1.5 rounded-full bg-white border-3 border-montessori-ink text-sm font-bold shadow-[0_4px_0_#1E1B18] cursor-pointer">
+                        🎙️ Mic
+                    </button>
+                </div>
+            </div>
+
+            <!-- 7 Large Touch-Friendly Character Selectors (Mama, Dada, Mimi, Puppy, Kitty, Duck, Cow) -->
+            <div id="babble-selector-row" class="grid grid-cols-7 gap-1.5 sm:gap-3 shrink-0 pt-1"></div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- ACTIVITY 2: PEEK-A-BOO PATTERNS (ABAB & OBJECT PERMANENCE)-->
+        <!-- ========================================================= -->
+        <section id="act-peekaboo" onpointerdown="handlePeekZoneTap(event)" class="hidden flex-1 flex flex-col justify-between py-2 sm:py-3 overflow-hidden">
+            <!-- Pattern Set Switcher Bar (ABAB Colors / Big-Small / Happy-Sleepy) -->
+            <div class="flex items-center justify-center gap-2 sm:gap-3 shrink-0">
+                <button onclick="setPatternMode(0, event)" id="pat-btn-0" class="m-tab px-4 py-2 rounded-2xl bg-montessori-sun text-base sm:text-lg font-bold cursor-pointer">
+                    🔴🔵🔴🔵
+                </button>
+                <button onclick="setPatternMode(1, event)" id="pat-btn-1" class="m-tab px-4 py-2 rounded-2xl bg-white text-base sm:text-lg font-bold cursor-pointer">
+                    🐘🐭🐘🐭
+                </button>
+                <button onclick="setPatternMode(2, event)" id="pat-btn-2" class="m-tab px-4 py-2 rounded-2xl bg-white text-base sm:text-lg font-bold cursor-pointer">
+                    🌞🌙🌞🌙
+                </button>
+                <button onclick="playPatternDemo(event)" class="m-tab px-4 py-2 rounded-2xl bg-montessori-mint text-base sm:text-lg font-bold cursor-pointer" aria-label="Play Pattern">
+                    🎵 Play
+                </button>
+            </div>
+
+            <!-- 4 Large Peek-a-Boo Doors in Clear ABAB Visual Pattern -->
+            <div id="peekaboo-grid" class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 my-3 items-stretch"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ACTIVITY 3: RHYTHM & CLAP BEATS (AUDITORY SYLLABLES)      -->
+        <!-- ========================================================= -->
+        <section id="act-rhythm" onpointerdown="handleRhythmZoneTap(event)" class="hidden flex-1 flex flex-col justify-between py-2 sm:py-3 overflow-hidden">
+            <!-- Beat Pattern Cue Bar (e.g., Ba - Ba - Clap! / Ma - Ma - Kiss!) -->
+            <div class="flex items-center justify-center gap-3 shrink-0">
+                <button onclick="cycleBeatPattern(event)" class="m-tab px-5 py-2 rounded-full bg-montessori-sun text-lg sm:text-xl font-bold cursor-pointer flex items-center gap-2">
+                    <span id="rhythm-pattern-label">Ba - Ba - Clap!</span>
+                    <span>🔄</span>
+                </button>
+                <button onclick="demonstrateBeatPattern(event)" class="m-tab px-5 py-2 rounded-full bg-montessori-mint text-lg sm:text-xl font-bold cursor-pointer">
+                    ▶️ Listen
+                </button>
+            </div>
+
+            <!-- Visual Beat Dots Indicator (3 Big Glowing Circles) -->
+            <div id="beat-dots-row" class="flex items-center justify-center gap-4 my-2 shrink-0">
+                <div id="beat-dot-0" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-4 border-montessori-ink bg-white transition-transform"></div>
+                <div id="beat-dot-1" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-4 border-montessori-ink bg-white transition-transform"></div>
+                <div id="beat-dot-2" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-4 border-montessori-ink bg-white transition-transform"></div>
+            </div>
+
+            <!-- Two Giant Squishy Drum Pads (Bear & Bunny) -->
+            <div class="flex-1 grid grid-cols-2 gap-3 sm:gap-6 items-stretch my-1">
+                <!-- Left Pad: Bear Drum -->
+                <button id="drum-bear" onpointerdown="hitDrum('left', event)" class="m-card rounded-[2.5rem] bg-[#FFD166] flex flex-col items-center justify-center p-4 relative overflow-hidden cursor-pointer">
+                    <div id="ring-bear" class="hidden absolute w-48 h-48 rounded-full border-8 border-white anim-pulse-ring pointer-events-none"></div>
+                    <div class="w-32 h-32 sm:w-44 sm:h-44 pointer-events-none">
+                        <svg viewBox="0 0 140 140" class="w-full h-full">
+                            <circle cx="38" cy="38" r="16" fill="#C68B59" stroke="#1E1B18" stroke-width="5"/>
+                            <circle cx="102" cy="38" r="16" fill="#C68B59" stroke="#1E1B18" stroke-width="5"/>
+                            <circle cx="70" cy="74" r="44" fill="#E0A96D" stroke="#1E1B18" stroke-width="5"/>
+                            <ellipse cx="70" cy="84" rx="18" ry="14" fill="#FFFDF7"/>
+                            <circle cx="70" cy="78" r="6" fill="#1E1B18"/>
+                            <circle cx="52" cy="64" r="6" fill="#1E1B18"/>
+                            <circle cx="88" cy="64" r="6" fill="#1E1B18"/>
+                            <path d="M60 90 Q70 98 80 90" fill="none" stroke="#1E1B18" stroke-width="4.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span id="drum-bear-word" class="mt-2 px-5 py-1 rounded-full bg-white border-3 border-montessori-ink text-2xl sm:text-3xl font-bold pointer-events-none">
+                        Ba!
+                    </span>
+                </button>
+
+                <!-- Right Pad: Bunny Drum -->
+                <button id="drum-bunny" onpointerdown="hitDrum('right', event)" class="m-card rounded-[2.5rem] bg-[#FF8FA3] flex flex-col items-center justify-center p-4 relative overflow-hidden cursor-pointer">
+                    <div id="ring-bunny" class="hidden absolute w-48 h-48 rounded-full border-8 border-white anim-pulse-ring pointer-events-none"></div>
+                    <div class="w-32 h-32 sm:w-44 sm:h-44 pointer-events-none">
+                        <svg viewBox="0 0 140 140" class="w-full h-full">
+                            <ellipse cx="52" cy="34" rx="11" ry="26" transform="rotate(-8 52 34)" fill="#FFFFFF" stroke="#1E1B18" stroke-width="5"/>
+                            <ellipse cx="88" cy="34" rx="11" ry="26" transform="rotate(8 88 34)" fill="#FFFFFF" stroke="#1E1B18" stroke-width="5"/>
+                            <circle cx="70" cy="80" r="42" fill="#FFFFFF" stroke="#1E1B18" stroke-width="5"/>
+                            <circle cx="53" cy="72" r="6" fill="#1E1B18"/>
+                            <circle cx="87" cy="72" r="6" fill="#1E1B18"/>
+                            <circle cx="70" cy="82" r="5" fill="#EF476F"/>
+                            <path d="M60 90 Q70 98 80 90" fill="none" stroke="#1E1B18" stroke-width="4.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span id="drum-bunny-word" class="mt-2 px-5 py-1 rounded-full bg-white border-3 border-montessori-ink text-2xl sm:text-3xl font-bold pointer-events-none">
+                        Clap! 👏
+                    </span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ACTIVITY 4: HIGH-CONTRAST LOOK & SAY (VISUAL TRACKING)    -->
+        <!-- ========================================================= -->
+        <section id="act-contrast" onpointerdown="handleContrastZoneTap(event)" class="hidden flex-1 flex flex-col justify-between py-2 sm:py-3 overflow-hidden">
+            <!-- High-Contrast Card Selector Strip (Sun, Star, Apple, Ball, Heart, Moon) -->
+            <div id="contrast-strip" class="grid grid-cols-6 gap-2 shrink-0"></div>
+
+            <!-- Giant Smooth Visual Tracking Arena with Floating Poppable Bubbles -->
+            <div id="tracking-arena" class="relative flex-1 my-2.5 rounded-[2.5rem] border-4 border-montessori-ink bg-white overflow-hidden cursor-pointer">
+                <!-- Floating Bubbles Layer -->
+                <div id="bubbles-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                <!-- Smoothly Gliding High-Contrast Focal Card -->
+                <div id="tracker-card" class="tracker-orb w-48 h-48 sm:w-60 sm:h-60 rounded-[2.2rem] border-5 border-montessori-ink bg-white shadow-[0_10px_0_#1E1B18] flex flex-col items-center justify-center p-3 pointer-events-none">
+                    <div id="tracker-svg" class="w-32 h-32 sm:w-40 sm:h-40"></div>
+                    <div id="tracker-label" class="mt-1 px-4 py-0.5 rounded-full bg-montessori-ink text-white text-xl sm:text-2xl font-bold">
+                        Sun
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * 1. WEB AUDIO API + WEB SPEECH API ENGINE (WARM & BABY-FRIENDLY)
+         * =====================================================================
+         */
+        let audioCtx = null;
+        let soundEnabled = true;
+        let speechTimer = null;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function unlockAndStart() {
+            initAudioContext();
+            document.getElementById('splash-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            playMarimbaNote(523.25, 0);
+            playMarimbaNote(659.25, 0.12);
+            speakWarm("Ma-ma! Let's play!");
+            triggerCurrentBabble();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                initAudioContext();
+                playMarimbaNote(659.25, 0);
+            } else if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Warm wooden marimba / xylophone chime
+        function playMarimbaNote(freq = 523.25, delay = 0, duration = 0.38) {
+            if (!soundEnabled) return;
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+                const t = audioCtx.currentTime + delay;
+
+                const osc = audioCtx.createOscillator();
+                const overtone = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, t);
+
+                overtone.type = 'triangle';
+                overtone.frequency.setValueAtTime(freq * 2, t);
+
+                const overGain = audioCtx.createGain();
+                overGain.gain.setValueAtTime(0.06, t);
+                overGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.linearRampToValueAtTime(0.24, t + 0.018);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+                osc.connect(gain);
+                overtone.connect(overGain);
+                overGain.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(t);
+                overtone.start(t);
+                osc.stop(t + duration + 0.02);
+                overtone.stop(t + duration + 0.02);
+            } catch (e) {}
+        }
+
+        // Synthesized vowel-formant babble syllables ("Ma-ma-ma", "Ba-ba-ba")
+        function playSyllableSynth(freqs = [330, 392, 440], stepSec = 0.22) {
+            if (!soundEnabled) return;
+            freqs.forEach((f, idx) => {
+                playMarimbaNote(f, idx * stepSec, 0.26);
+            });
+        }
+
+        // Cheerful, slow, clear Web Speech pronunciation for 7-month-old language learning
+        function speakWarm(text, rate = 0.82, pitch = 1.25) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.rate = rate;
+                utter.pitch = pitch;
+                utter.volume = 1.0;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        /**
+         * =====================================================================
+         * 2. ACTIVITY NAVIGATION
+         * =====================================================================
+         */
+        let currentActivity = 'babble';
+
+        function switchActivity(act) {
+            currentActivity = act;
+            ['babble', 'peekaboo', 'rhythm', 'contrast'].forEach(name => {
+                document.getElementById(`act-${name}`).classList.toggle('hidden', name !== act);
+                const tab = document.getElementById(`tab-${name}`);
+                if (name === act) {
+                    tab.classList.add('active', 'bg-montessori-sun');
+                    tab.classList.remove('bg-white');
+                } else {
+                    tab.classList.remove('active', 'bg-montessori-sun');
+                    tab.classList.add('bg-white');
+                }
+            });
+
+            playMarimbaNote(587.33, 0);
+
+            if (act === 'babble') {
+                triggerCurrentBabble();
+            } else if (act === 'peekaboo') {
+                renderPeekabooDoors();
+                playPatternDemo();
+            } else if (act === 'rhythm') {
+                demonstrateBeatPattern();
+            } else if (act === 'contrast') {
+                spawnFloatingBubbles();
+                announceContrastCard();
+            }
+        }
+
+        /**
+         * =====================================================================
+         * 3. ACTIVITY 1: BABBLE MIRROR & SOUNDS (SPEECH & LANGUAGE)
+         * =====================================================================
+         */
+        const BABBLE_CHARS = [
+            {
+                id: 'mama',
+                emoji: '👩',
+                label: 'Ma-ma!',
+                speak: 'Ma-ma! Ma-ma-ma!',
+                notes: [440, 523.25, 440],
+                bg: '#FFE5EC',
+                renderSvg: (open) => `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <path d="M26 70 Q70 16 114 70 L118 122 L22 122 Z" fill="#5E3023" stroke="#1E1B18" stroke-width="5" stroke-linejoin="round"/>
+                        <circle cx="70" cy="74" r="40" fill="#FFE5D9" stroke="#1E1B18" stroke-width="5"/>
+                        <circle cx="55" cy="66" r="6" fill="#1E1B18"/>
+                        <circle cx="85" cy="66" r="6" fill="#1E1B18"/>
+                        <ellipse cx="45" cy="78" rx="7" ry="4" fill="#EF476F" opacity="0.65"/>
+                        <ellipse cx="95" cy="78" rx="7" ry="4" fill="#EF476F" opacity="0.65"/>
+                        ${open
+                            ? `<ellipse cx="70" cy="92" rx="14" ry="13" fill="#EF476F" stroke="#1E1B18" stroke-width="4.5"/>`
+                            : `<path d="M56 88 Q70 100 84 88" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>`
+                        }
+                    </svg>
+                `
+            },
+            {
+                id: 'dada',
+                emoji: '👨',
+                label: 'Da-da!',
+                speak: 'Da-da! Da-da-da!',
+                notes: [349.23, 440, 349.23],
+                bg: '#E0F7FA',
+                renderSvg: (open) => `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <circle cx="70" cy="74" r="42" fill="#FFE5D9" stroke="#1E1B18" stroke-width="5"/>
+                        <path d="M30 62 Q70 22 110 62 Q105 36 70 34 Q35 36 30 62 Z" fill="#1E1B18"/>
+                        <circle cx="55" cy="68" r="6" fill="#1E1B18"/>
+                        <circle cx="85" cy="68" r="6" fill="#1E1B18"/>
+                        <ellipse cx="45" cy="80" rx="7" ry="4" fill="#EF476F" opacity="0.55"/>
+                        <ellipse cx="95" cy="80" rx="7" ry="4" fill="#EF476F" opacity="0.55"/>
+                        ${open
+                            ? `<ellipse cx="70" cy="94" rx="14" ry="12" fill="#EF476F" stroke="#1E1B18" stroke-width="4.5"/>`
+                            : `<path d="M56 90 Q70 102 84 90" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>`
+                        }
+                    </svg>
+                `
+            },
+            {
+                id: 'mimi',
+                emoji: '👶',
+                label: 'Ba-ba!',
+                speak: 'Ba-ba! Ba-ba-ba!',
+                notes: [523.25, 587.33, 659.25],
+                bg: '#FFF3CD',
+                renderSvg: (open) => `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <circle cx="70" cy="76" r="42" fill="#FFE5D9" stroke="#1E1B18" stroke-width="5"/>
+                        <path d="M52 34 L34 22 L38 42 Z" fill="#EF476F" stroke="#1E1B18" stroke-width="4"/>
+                        <path d="M52 34 L68 20 L66 40 Z" fill="#EF476F" stroke="#1E1B18" stroke-width="4"/>
+                        <circle cx="52" cy="33" r="6" fill="#FFD166" stroke="#1E1B18" stroke-width="3.5"/>
+                        <circle cx="54" cy="70" r="6.5" fill="#1E1B18"/>
+                        <circle cx="86" cy="70" r="6.5" fill="#1E1B18"/>
+                        <ellipse cx="44" cy="82" rx="7" ry="4" fill="#EF476F" opacity="0.7"/>
+                        <ellipse cx="96" cy="82" rx="7" ry="4" fill="#EF476F" opacity="0.7"/>
+                        ${open
+                            ? `<circle cx="70" cy="94" r="12" fill="#EF476F" stroke="#1E1B18" stroke-width="4.5"/>`
+                            : `<path d="M58 90 Q70 100 82 90" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>`
+                        }
+                    </svg>
+                `
+            },
+            {
+                id: 'puppy',
+                emoji: '🐶',
+                label: 'Woof-woof!',
+                speak: 'Woof! Woof-woof!',
+                notes: [392, 523.25, 392],
+                bg: '#FDE4CF',
+                renderSvg: (open) => `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <ellipse cx="28" cy="76" rx="14" ry="28" transform="rotate(14 28 76)" fill="#8D5524" stroke="#1E1B18" stroke-width="5"/>
+                        <ellipse cx="112" cy="76" rx="14" ry="28" transform="rotate(-14 112 76)" fill="#8D5524" stroke="#1E1B18" stroke-width="5"/>
+                        <circle cx="70" cy="74" r="40" fill="#E0AC69" stroke="#1E1B18" stroke-width="5"/>
+                        <circle cx="54" cy="64" r="6" fill="#1E1B18"/>
+                        <circle cx="86" cy="64" r="6" fill="#1E1B18"/>
+                        <ellipse cx="70" cy="76" rx="9" ry="6" fill="#1E1B18"/>
+                        ${open
+                            ? `<ellipse cx="70" cy="96" rx="13" ry="12" fill="#EF476F" stroke="#1E1B18" stroke-width="4.5"/>`
+                            : `<path d="M56 88 Q70 98 84 88" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>`
+                        }
+                    </svg>
+                `
+            },
+            {
+                id: 'kitty',
+                emoji: '🐱',
+                label: 'Meow!',
+                speak: 'Meow! Meow-meow!',
+                notes: [587.33, 659.25, 523.25],
+                bg: '#F3D5F5',
+                renderSvg: (open) => `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <polygon points="32,58 38,22 64,44" fill="#FFD166" stroke="#1E1B18" stroke-width="5" stroke-linejoin="round"/>
+                        <polygon points="108,58 102,22 76,44" fill="#FFD166" stroke="#1E1B18" stroke-width="5" stroke-linejoin="round"/>
+                        <circle cx="70" cy="76" r="40" fill="#FFD166" stroke="#1E1B18" stroke-width="5"/>
+                        <circle cx="54" cy="68" r="6" fill="#1E1B18"/>
+                        <circle cx="86" cy="68" r="6" fill="#1E1B18"/>
+                        <polygon points="64,78 76,78 70,85" fill="#EF476F"/>
+                        ${open
+                            ? `<ellipse cx="70" cy="96" rx="12" ry="11" fill="#EF476F" stroke="#1E1B18" stroke-width="4.5"/>`
+                            : `<path d="M56 90 Q70 98 84 90" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>`
+                        }
+                    </svg>
+                `
+            },
+            {
+                id: 'duck',
+                emoji: '🦆',
+                label: 'Quack-quack!',
+                speak: 'Quack! Quack-quack!',
+                notes: [493.88, 493.88, 587.33],
+                bg: '#FFF9C4',
+                renderSvg: (open) => `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <circle cx="70" cy="72" r="42" fill="#FFE066" stroke="#1E1B18" stroke-width="5"/>
+                        <circle cx="53" cy="60" r="6.5" fill="#1E1B18"/>
+                        <circle cx="87" cy="60" r="6.5" fill="#1E1B18"/>
+                        ${open
+                            ? `<ellipse cx="70" cy="86" rx="22" ry="16" fill="#FF8500" stroke="#1E1B18" stroke-width="4.5"/>
+                               <ellipse cx="70" cy="88" rx="14" ry="9" fill="#EF476F"/>`
+                            : `<ellipse cx="70" cy="84" rx="22" ry="11" fill="#FF8500" stroke="#1E1B18" stroke-width="4.5"/>`
+                        }
+                    </svg>
+                `
+            },
+            {
+                id: 'cow',
+                emoji: '🐮',
+                label: 'Moo!',
+                speak: 'Moooo! Peek-a-boo!',
+                notes: [261.63, 329.63, 392],
+                bg: '#E8F5E9',
+                renderSvg: (open) => `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <ellipse cx="26" cy="62" rx="14" ry="9" fill="#FFFFFF" stroke="#1E1B18" stroke-width="5"/>
+                        <ellipse cx="114" cy="62" rx="14" ry="9" fill="#FFFFFF" stroke="#1E1B18" stroke-width="5"/>
+                        <circle cx="70" cy="72" r="40" fill="#FFFFFF" stroke="#1E1B18" stroke-width="5"/>
+                        <circle cx="48" cy="48" r="11" fill="#1E1B18"/>
+                        <circle cx="54" cy="64" r="6" fill="#1E1B18"/>
+                        <circle cx="86" cy="64" r="6" fill="#1E1B18"/>
+                        <ellipse cx="70" cy="90" rx="26" ry="18" fill="#FFB3C6" stroke="#1E1B18" stroke-width="4.5"/>
+                        ${open
+                            ? `<ellipse cx="70" cy="94" rx="12" ry="10" fill="#EF476F" stroke="#1E1B18" stroke-width="4"/>`
+                            : `<circle cx="60" cy="88" r="3.5" fill="#1E1B18"/><circle cx="80" cy="88" r="3.5" fill="#1E1B18"/>`
+                        }
+                    </svg>
+                `
+            }
+        ];
+
+        let selectedBabbleIdx = 0;
+        let mouthAnimInterval = null;
+
+        function initBabbleSelectors() {
+            const row = document.getElementById('babble-selector-row');
+            row.innerHTML = BABBLE_CHARS.map((c, idx) => `
+                <button onclick="selectBabbleChar(${idx}, event)" id="bchar-${idx}"
+                    class="m-tab rounded-2xl py-2 sm:py-3 flex flex-col items-center justify-center cursor-pointer ${idx === 0 ? 'active bg-montessori-sun' : 'bg-white'}">
+                    <span class="text-2xl sm:text-4xl leading-none">${c.emoji}</span>
+                </button>
+            `).join('');
+            renderBabbleFace(false);
+        }
+
+        function renderBabbleFace(mouthOpen) {
+            const char = BABBLE_CHARS[selectedBabbleIdx];
+            document.getElementById('babble-svg-host').innerHTML = char.renderSvg(mouthOpen);
+            document.getElementById('babble-word-pill').textContent = char.label;
+            document.getElementById('babble-hero-btn').style.backgroundColor = char.bg;
+        }
+
+        function selectBabbleChar(idx, e) {
+            if (e) e.stopPropagation();
+            selectedBabbleIdx = idx;
+            BABBLE_CHARS.forEach((_, i) => {
+                const el = document.getElementById(`bchar-${i}`);
+                el.classList.toggle('active', i === idx);
+                el.classList.toggle('bg-montessori-sun', i === idx);
+                el.classList.toggle('bg-white', i !== idx);
+            });
+            triggerCurrentBabble();
+        }
+
+        function triggerCurrentBabble(e) {
+            if (e) e.stopPropagation();
+            const char = BABBLE_CHARS[selectedBabbleIdx];
+            const hero = document.getElementById('babble-hero-btn');
+            hero.classList.remove('anim-pop-bounce');
+            void hero.offsetWidth;
+            hero.classList.add('anim-pop-bounce');
+
+            const rect = hero.getBoundingClientRect();
+            spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+
+            // Play rhythmic babble tones + clear speech
+            playSyllableSynth(char.notes, 0.22);
+            speakWarm(char.speak, 0.80, 1.28);
+
+            // Sync Mouth Open/Close Animation with Syllables + Call-and-Response Pause
+            if (mouthAnimInterval) clearInterval(mouthAnimInterval);
+            const turnBadge = document.getElementById('turn-badge');
+            turnBadge.textContent = `🗣️ ${char.label}`;
+            turnBadge.style.backgroundColor = '#FFD166';
+
+            let step = 0;
+            renderBabbleFace(true);
+            mouthAnimInterval = setInterval(() => {
+                step++;
+                renderBabbleFace(step % 2 === 0);
+                if (step >= 5) {
+                    clearInterval(mouthAnimInterval);
+                    renderBabbleFace(false);
+                    turnBadge.textContent = '🎤 Your Turn!';
+                    turnBadge.style.backgroundColor = '#06D6A0';
+                }
+            }, 220);
+        }
+
+        function handleBabbleZoneTap(e) {
+            if (e.target.closest('button')) return;
+            triggerCurrentBabble();
+        }
+
+        // Optional Live Baby Voice / Clap Microphone Visualizer
+        let micActive = false;
+        async function enableBabyMic(e) {
+            if (e) e.stopPropagation();
+            if (micActive) return;
+            try {
+                initAudioContext();
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const source = audioCtx.createMediaStreamSource(stream);
+                const analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+                micActive = true;
+                document.getElementById('mic-toggle-btn').textContent = '🎙️ Live!';
+                document.getElementById('mic-toggle-btn').style.backgroundColor = '#06D6A0';
+
+                const data = new Uint8Array(analyser.frequencyBinCount);
+                function monitorVoice() {
+                    if (!micActive) return;
+                    analyser.getByteFrequencyData(data);
+                    let sum = 0;
+                    for (let i = 0; i < data.length; i++) sum += data[i];
+                    const avg = sum / data.length;
+                    const scale = 1 + Math.min(avg / 55, 0.55);
+                    document.getElementById('voice-ring-outer').style.transform = `scale(${scale * 1.08})`;
+                    document.getElementById('voice-ring-inner').style.transform = `scale(${scale})`;
+                    requestAnimationFrame(monitorVoice);
+                }
+                monitorVoice();
+            } catch (err) {
+                // Safe fallback if mic permission is declined
+                document.getElementById('mic-toggle-btn').textContent = '👏 Tap!';
+                triggerCurrentBabble();
+            }
+        }
+
+        /**
+         * =====================================================================
+         * 4. ACTIVITY 2: PEEK-A-BOO PATTERNS (ABAB & OBJECT PERMANENCE)
+         * =====================================================================
+         */
+        const PATTERN_MODES = [
+            // Mode 0: ABAB Color & Shape Pattern (Red Star / Blue Moon)
+            [
+                { doorBg: '#EF476F', doorIcon: '⭐', note: 659.25, animal: '🐶', word: 'Ba!' },
+                { doorBg: '#118AB2', doorIcon: '🌙', note: 440.00, animal: '🐱', word: 'Da!' },
+                { doorBg: '#EF476F', doorIcon: '⭐', note: 659.25, animal: '🐶', word: 'Ba!' },
+                { doorBg: '#118AB2', doorIcon: '🌙', note: 440.00, animal: '🐱', word: 'Da!' }
+            ],
+            // Mode 1: ABAB Big / Small Pattern (Big Elephant / Little Mouse)
+            [
+                { doorBg: '#FFD166', doorIcon: '🐘', note: 329.63, animal: '🦁', word: 'Big!' },
+                { doorBg: '#06D6A0', doorIcon: '🐭', note: 659.25, animal: '🐥', word: 'Peep!' },
+                { doorBg: '#FFD166', doorIcon: '🐘', note: 329.63, animal: '🦁', word: 'Big!' },
+                { doorBg: '#06D6A0', doorIcon: '🐭', note: 659.25, animal: '🐥', word: 'Peep!' }
+            ],
+            // Mode 2: ABAB Day / Night Pattern (Sun / Moon)
+            [
+                { doorBg: '#FF9F1C', doorIcon: '🌞', note: 587.33, animal: '🦆', word: 'Peek-a-boo!' },
+                { doorBg: '#7209B7', doorIcon: '🌙', note: 392.00, animal: '🦉', word: 'Hoo-hoo!' },
+                { doorBg: '#FF9F1C', doorIcon: '🌞', note: 587.33, animal: '🦆', word: 'Peek-a-boo!' },
+                { doorBg: '#7209B7', doorIcon: '🌙', note: 392.00, animal: '🦉', word: 'Hoo-hoo!' }
+            ]
+        ];
+
+        let patternModeIdx = 0;
+        let openDoors = [false, false, false, false];
+
+        function setPatternMode(idx, e) {
+            if (e) e.stopPropagation();
+            patternModeIdx = idx;
+            openDoors = [false, false, false, false];
+            [0, 1, 2].forEach(i => {
+                const btn = document.getElementById(`pat-btn-${i}`);
+                btn.classList.toggle('bg-montessori-sun', i === idx);
+                btn.classList.toggle('bg-white', i !== idx);
+            });
+            renderPeekabooDoors();
+            playPatternDemo();
+        }
+
+        function renderPeekabooDoors() {
+            const grid = document.getElementById('peekaboo-grid');
+            const items = PATTERN_MODES[patternModeIdx];
+            grid.innerHTML = items.map((item, idx) => `
+                <button id="pdoor-${idx}" onclick="togglePeekDoor(${idx}, event)"
+                    class="m-card relative rounded-[2.2rem] bg-white overflow-hidden flex flex-col items-center justify-center p-3 cursor-pointer ${openDoors[idx] ? 'door-open' : ''}">
+                    <!-- Hidden Giggling Animal Behind Door -->
+                    <div class="flex flex-col items-center justify-center">
+                        <span class="text-6xl sm:text-7xl leading-none anim-gentle-bob">${item.animal}</span>
+                        <span class="mt-2 px-4 py-1 rounded-full bg-montessori-sun border-3 border-montessori-ink text-xl sm:text-2xl font-bold">
+                            ${item.word}
+                        </span>
+                    </div>
+
+                    <!-- Spring-Animated Pattern Door Flap -->
+                    <div class="door-flap absolute inset-0 flex flex-col items-center justify-center rounded-[1.9rem]"
+                         style="background-color: ${item.doorBg}">
+                        <span class="text-6xl sm:text-7xl drop-shadow-sm">${item.doorIcon}</span>
+                        <span class="mt-2 w-10 h-10 rounded-full bg-white border-3 border-montessori-ink flex items-center justify-center text-xl font-bold">
+                            ?
+                        </span>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function togglePeekDoor(idx, e) {
+            if (e) e.stopPropagation();
+            const item = PATTERN_MODES[patternModeIdx][idx];
+            openDoors[idx] = !openDoors[idx];
+
+            const card = document.getElementById(`pdoor-${idx}`);
+            card.classList.toggle('door-open', openDoors[idx]);
+            card.classList.remove('anim-pop-bounce');
+            void card.offsetWidth;
+            card.classList.add('anim-pop-bounce');
+
+            const rect = card.getBoundingClientRect();
+            spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+
+            playMarimbaNote(item.note, 0, 0.45);
+            if (openDoors[idx]) {
+                speakWarm(`Peek-a-boo! ${item.word}`, 0.85, 1.3);
+            } else {
+                speakWarm('Bye-bye!', 0.85, 1.2);
+            }
+        }
+
+        function playPatternDemo(e) {
+            if (e) e.stopPropagation();
+            const items = PATTERN_MODES[patternModeIdx];
+            items.forEach((item, idx) => {
+                setTimeout(() => {
+                    playMarimbaNote(item.note, 0, 0.35);
+                    const card = document.getElementById(`pdoor-${idx}`);
+                    if (card) {
+                        card.classList.remove('anim-pop-bounce');
+                        void card.offsetWidth;
+                        card.classList.add('anim-pop-bounce');
+                    }
+                }, idx * 360);
+            });
+        }
+
+        function handlePeekZoneTap(e) {
+            if (e.target.closest('button')) return;
+            const nextClosed = openDoors.findIndex(v => !v);
+            togglePeekDoor(nextClosed !== -1 ? nextClosed : 0);
+        }
+
+        /**
+         * =====================================================================
+         * 5. ACTIVITY 3: RHYTHM & CLAP BEATS (AUDITORY SYLLABLES)
+         * =====================================================================
+         */
+        const BEAT_PATTERNS = [
+            {
+                label: 'Ba - Ba - Clap!',
+                leftWord: 'Ba!',
+                rightWord: 'Clap! 👏',
+                seq: ['left', 'left', 'right'],
+                speakSeq: ['Ba!', 'Ba!', 'Clap!']
+            },
+            {
+                label: 'Ma - Ma - Kiss!',
+                leftWord: 'Ma!',
+                rightWord: 'Kiss! 💋',
+                seq: ['left', 'left', 'right'],
+                speakSeq: ['Ma!', 'Ma!', 'Mwah!']
+            },
+            {
+                label: 'Da - Clap - Da!',
+                leftWord: 'Da!',
+                rightWord: 'Clap! 👏',
+                seq: ['left', 'right', 'left'],
+                speakSeq: ['Da!', 'Clap!', 'Da!']
+            }
+        ];
+
+        let beatPatIdx = 0;
+        let userBeatStep = 0;
+
+        function cycleBeatPattern(e) {
+            if (e) e.stopPropagation();
+            beatPatIdx = (beatPatIdx + 1) % BEAT_PATTERNS.length;
+            userBeatStep = 0;
+            const pat = BEAT_PATTERNS[beatPatIdx];
+            document.getElementById('rhythm-pattern-label').textContent = pat.label;
+            document.getElementById('drum-bear-word').textContent = pat.leftWord;
+            document.getElementById('drum-bunny-word').textContent = pat.rightWord;
+            resetBeatDots();
+            demonstrateBeatPattern();
+        }
+
+        function resetBeatDots() {
+            [0, 1, 2].forEach(i => {
+                const d = document.getElementById(`beat-dot-${i}`);
+                d.style.backgroundColor = '#FFFFFF';
+                d.style.transform = 'scale(1)';
+            });
+        }
+
+        function lightBeatDot(stepIdx, side) {
+            const d = document.getElementById(`beat-dot-${stepIdx}`);
+            if (!d) return;
+            d.style.backgroundColor = side === 'left' ? '#FFD166' : '#EF476F';
+            d.style.transform = 'scale(1.3)';
+            setTimeout(() => { d.style.transform = 'scale(1)'; }, 250);
+        }
+
+        function demonstrateBeatPattern(e) {
+            if (e) e.stopPropagation();
+            resetBeatDots();
+            userBeatStep = 0;
+            const pat = BEAT_PATTERNS[beatPatIdx];
+            pat.seq.forEach((side, idx) => {
+                setTimeout(() => {
+                    triggerDrumVisualAndSound(side, pat.speakSeq[idx]);
+                    lightBeatDot(idx, side);
+                }, idx * 520);
+            });
+            setTimeout(() => resetBeatDots(), 1800);
+        }
+
+        function triggerDrumVisualAndSound(side, word) {
+            const padId = side === 'left' ? 'drum-bear' : 'drum-bunny';
+            const ringId = side === 'left' ? 'ring-bear' : 'ring-bunny';
+            const pad = document.getElementById(padId);
+            const ring = document.getElementById(ringId);
+
+            pad.classList.remove('anim-pop-bounce');
+            void pad.offsetWidth;
+            pad.classList.add('anim-pop-bounce');
+
+            ring.classList.remove('hidden');
+            setTimeout(() => ring.classList.add('hidden'), 500);
+
+            playMarimbaNote(side === 'left' ? 392.00 : 587.33, 0, 0.35);
+            speakWarm(word, 0.9, 1.3);
+
+            const rect = pad.getBoundingClientRect();
+            spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+        }
+
+        function hitDrum(side, e) {
+            if (e) e.stopPropagation();
+            const pat = BEAT_PATTERNS[beatPatIdx];
+            const word = side === 'left' ? pat.leftWord : pat.rightWord;
+            triggerDrumVisualAndSound(side, word);
+
+            lightBeatDot(userBeatStep, side);
+            userBeatStep++;
+            if (userBeatStep >= 3) {
+                // Celebratory burst when 3-beat rhythm completes!
+                setTimeout(() => {
+                    playMarimbaNote(523.25, 0);
+                    playMarimbaNote(659.25, 0.1);
+                    playMarimbaNote(783.99, 0.2);
+                    spawnStarBurst(window.innerWidth * 0.5, window.innerHeight * 0.5, 26);
+                    resetBeatDots();
+                    userBeatStep = 0;
+                }, 260);
+            }
+        }
+
+        function handleRhythmZoneTap(e) {
+            if (e.target.closest('button')) return;
+            hitDrum(e.clientX < window.innerWidth / 2 ? 'left' : 'right');
+        }
+
+        /**
+         * =====================================================================
+         * 6. ACTIVITY 4: HIGH-CONTRAST LOOK & SAY (VISUAL TRACKING)
+         * =====================================================================
+         */
+        const CONTRAST_ITEMS = [
+            {
+                id: 'sun',
+                emoji: '☀️',
+                word: 'Sun',
+                note: 523.25,
+                svg: `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <g class="anim-spin-slow">
+                            <polygon points="70,8 82,32 58,32" fill="#EF476F" stroke="#1E1B18" stroke-width="4"/>
+                            <polygon points="70,132 82,108 58,108" fill="#EF476F" stroke="#1E1B18" stroke-width="4"/>
+                            <polygon points="8,70 32,58 32,82" fill="#EF476F" stroke="#1E1B18" stroke-width="4"/>
+                            <polygon points="132,70 108,58 108,82" fill="#EF476F" stroke="#1E1B18" stroke-width="4"/>
+                        </g>
+                        <circle cx="70" cy="70" r="38" fill="#FFD166" stroke="#1E1B18" stroke-width="6"/>
+                        <circle cx="56" cy="64" r="6.5" fill="#1E1B18"/>
+                        <circle cx="84" cy="64" r="6.5" fill="#1E1B18"/>
+                        <path d="M56 80 Q70 94 84 80" fill="none" stroke="#1E1B18" stroke-width="5.5" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'star',
+                emoji: '⭐',
+                word: 'Star',
+                note: 587.33,
+                svg: `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <polygon points="70,12 87,48 126,54 98,81 105,120 70,101 35,120 42,81 14,54 53,48"
+                            fill="#FFD166" stroke="#1E1B18" stroke-width="6" stroke-linejoin="round"/>
+                        <circle cx="57" cy="68" r="6" fill="#1E1B18"/>
+                        <circle cx="83" cy="68" r="6" fill="#1E1B18"/>
+                        <path d="M60 82 Q70 92 80 82" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'apple',
+                emoji: '🍎',
+                word: 'Apple',
+                note: 659.25,
+                svg: `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <path d="M70 34 Q82 14 98 24 Q86 38 70 34 Z" fill="#06D6A0" stroke="#1E1B18" stroke-width="5"/>
+                        <path d="M70 42 C42 32 24 56 30 88 C36 116 58 124 70 116 C82 124 104 116 110 88 C116 56 98 32 70 42 Z"
+                            fill="#EF476F" stroke="#1E1B18" stroke-width="6"/>
+                        <circle cx="55" cy="74" r="6" fill="#1E1B18"/>
+                        <circle cx="85" cy="74" r="6" fill="#1E1B18"/>
+                        <path d="M60 90 Q70 100 80 90" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'ball',
+                emoji: '⚽',
+                word: 'Ball',
+                note: 698.46,
+                svg: `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <circle cx="70" cy="70" r="52" fill="#FFFFFF" stroke="#1E1B18" stroke-width="6"/>
+                        <polygon points="70,44 92,60 84,86 56,86 48,60" fill="#1E1B18"/>
+                        <polygon points="70,18 84,30 56,30" fill="#EF476F"/>
+                        <polygon points="18,70 30,56 30,84" fill="#FFD166"/>
+                        <polygon points="122,70 110,56 110,84" fill="#FFD166"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'heart',
+                emoji: '❤️',
+                word: 'Heart',
+                note: 783.99,
+                svg: `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <path d="M70 118 C70 118 18 84 18 48 C18 28 34 16 50 16 C61 16 67 23 70 30 C73 23 79 16 90 16 C106 16 122 28 122 48 C122 84 70 118 70 118 Z"
+                            fill="#EF476F" stroke="#1E1B18" stroke-width="6" stroke-linejoin="round"/>
+                        <circle cx="53" cy="54" r="6" fill="#FFFFFF"/>
+                        <circle cx="87" cy="54" r="6" fill="#FFFFFF"/>
+                        <path d="M58 70 Q70 82 82 70" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'moon',
+                emoji: '🌙',
+                word: 'Moon',
+                note: 880.00,
+                svg: `
+                    <svg viewBox="0 0 140 140" class="w-full h-full">
+                        <path d="M86 18 C52 18 28 44 28 74 C28 104 54 124 86 124 C98 124 110 120 118 112 C96 110 78 92 78 70 C78 48 96 30 118 28 C110 21 98 18 86 18 Z"
+                            fill="#FFD166" stroke="#1E1B18" stroke-width="6" stroke-linejoin="round"/>
+                        <circle cx="54" cy="68" r="6" fill="#1E1B18"/>
+                        <path d="M50 84 Q58 92 66 84" fill="none" stroke="#1E1B18" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                `
+            }
+        ];
+
+        let contrastIdx = 0;
+        let trackPhase = 0;
+
+        function initContrastStrip() {
+            const strip = document.getElementById('contrast-strip');
+            strip.innerHTML = CONTRAST_ITEMS.map((item, idx) => `
+                <button onclick="selectContrastItem(${idx}, event)" id="citem-${idx}"
+                    class="m-tab rounded-2xl py-2 sm:py-2.5 flex items-center justify-center text-2xl sm:text-3xl cursor-pointer ${idx === 0 ? 'active bg-montessori-sun' : 'bg-white'}">
+                    ${item.emoji}
+                </button>
+            `).join('');
+            updateContrastCard();
+        }
+
+        function updateContrastCard() {
+            const item = CONTRAST_ITEMS[contrastIdx];
+            document.getElementById('tracker-svg').innerHTML = item.svg;
+            document.getElementById('tracker-label').textContent = item.word;
+        }
+
+        function selectContrastItem(idx, e) {
+            if (e) e.stopPropagation();
+            contrastIdx = idx;
+            CONTRAST_ITEMS.forEach((_, i) => {
+                const el = document.getElementById(`citem-${i}`);
+                el.classList.toggle('active', i === idx);
+                el.classList.toggle('bg-montessori-sun', i === idx);
+                el.classList.toggle('bg-white', i !== idx);
+            });
+            updateContrastCard();
+            announceContrastCard();
+            spawnFloatingBubbles();
+        }
+
+        function announceContrastCard() {
+            const item = CONTRAST_ITEMS[contrastIdx];
+            playMarimbaNote(item.note, 0, 0.45);
+            speakWarm(item.word, 0.78, 1.25);
+
+            const card = document.getElementById('tracker-card');
+            const rect = card.getBoundingClientRect();
+            spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+        }
+
+        function spawnFloatingBubbles() {
+            const layer = document.getElementById('bubbles-layer');
+            layer.innerHTML = '';
+            const colors = ['#FFD166', '#EF476F', '#06D6A0', '#118AB2'];
+            const positions = [
+                { x: 18, y: 24 },
+                { x: 82, y: 26 },
+                { x: 20, y: 76 },
+                { x: 80, y: 74 }
+            ];
+            positions.forEach((pos, i) => {
+                const b = document.createElement('div');
+                b.className = 'sensory-bubble w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center text-2xl sm:text-3xl';
+                b.style.left = `${pos.x}%`;
+                b.style.top = `${pos.y}%`;
+                b.style.backgroundColor = colors[i % colors.length];
+                b.style.animationDelay = `${i * 0.35}s`;
+                b.textContent = CONTRAST_ITEMS[contrastIdx].emoji;
+                layer.appendChild(b);
+            });
+        }
+
+        function handleContrastZoneTap(e) {
+            if (e.target.closest('button')) return;
+            announceContrastCard();
+            spawnFloatingBubbles();
+            spawnStarBurst(e.clientX, e.clientY, 20);
+        }
+
+        // Smooth Horizontal & Figure-8 Visual Tracking Loop for 7-Month-Old Eye Tracking
+        function runVisualTrackingLoop() {
+            const arena = document.getElementById('tracking-arena');
+            const card = document.getElementById('tracker-card');
+
+            function step() {
+                if (currentActivity === 'contrast' && arena && card) {
+                    trackPhase += 0.014;
+                    const w = arena.clientWidth || 320;
+                    const h = arena.clientHeight || 320;
+                    const cx = w / 2 + Math.sin(trackPhase) * (w * 0.26);
+                    const cy = h / 2 + Math.sin(trackPhase * 2) * (h * 0.14);
+                    card.style.left = `${cx}px`;
+                    card.style.top = `${cy}px`;
+                }
+                requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        /**
+         * =====================================================================
+         * 7. CELEBRATORY HIGH-CONTRAST PARTICLE FX CANVAS
+         * =====================================================================
+         */
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeFx() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+
+        function spawnStarBurst(x, y, count = 16) {
+            const shapes = ['⭐', '🌟', '💛', '✨', '🎈'];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+                const speed = 3 + Math.random() * 5.5;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2,
+                    alpha: 1,
+                    size: 24 + Math.random() * 14,
+                    icon: shapes[Math.floor(Math.random() * shapes.length)]
+                });
+            }
+        }
+
+        function loopParticles() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12;
+                p.alpha -= 0.02;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                fxCtx.save();
+                fxCtx.globalAlpha = p.alpha;
+                fxCtx.font = `${p.size}px sans-serif`;
+                fxCtx.fillText(p.icon, p.x - p.size / 2, p.y + p.size / 2);
+                fxCtx.restore();
+            }
+            requestAnimationFrame(loopParticles);
+        }
+
+        window.addEventListener('resize', resizeFx);
+        window.onload = function () {
+            resizeFx();
+            initBabbleSelectors();
+            initContrastStrip();
+            spawnFloatingBubbles();
+            runVisualTrackingLoop();
+            loopParticles();
+        };
+    </script>
+</body>
+</html>
